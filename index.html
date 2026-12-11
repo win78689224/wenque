@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>参考素材重构示意</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* token / 组件样式 1:1 取自文雀导演台 styles.css + longform.css（纯色，无渐变） */
+  :root {
+    --ink: #100c0e;
+    --ink-2: #19131a;
+    --ink-3: #241b22;
+    --line: rgba(241, 237, 229, 0.12);
+    --line-strong: rgba(241, 237, 229, 0.28);
+    --paper: #f1ede5;
+    --paper-dim: rgba(241, 237, 229, 0.7);
+    --red: #f44859;
+    --pink: #f19dac;
+    --cream: #f4ecdc;
+    --go: #4b592b;
+    --go-hi: #5f7040;
+    --display: 'Barlow Condensed', 'Barlow', Impact, sans-serif;
+    --body: 'DM Sans', Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ink); color: var(--paper);
+    font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; padding: 28px 20px;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  .shell { max-width: 900px; margin: 0 auto; }
+
+  .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .dim { color: var(--paper-dim); }
+  .small { font-size: 13px; }
+  .pink { color: var(--pink); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; border: 0;
+    padding: 14px 22px; font: 500 12px/1 var(--mono); letter-spacing: 0.12em;
+    text-transform: uppercase; background: var(--ink-3); color: var(--paper);
+  }
+  .btn:hover { background: var(--ink-2); }
+  .btn-primary { background: var(--go); }
+  .btn-primary:hover { background: var(--go-hi); }
+  .btn-apply { padding: 9px 14px; border: 1px solid var(--pink); background: transparent; color: var(--pink); font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+  .btn-apply:hover { background: var(--ink-3); }
+  .link-btn { background: none; border: 0; padding: 4px 0; color: var(--paper); border-bottom: 1px solid transparent; }
+  .link-btn:hover { color: var(--pink); border-bottom-color: var(--pink); }
+
+  .create-step {
+    display: grid; gap: 16px; padding: 20px 22px 22px;
+    border: 1px solid var(--line); background: var(--ink-2);
+  }
+  .step-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+  .step-n { font: 800 38px/0.85 var(--display); color: transparent; -webkit-text-stroke: 1px var(--red); }
+  .step-head h2 { margin: 0; font: 800 24px/1 var(--display); text-transform: uppercase; color: var(--cream); }
+  .step-head p { margin: 5px 0 0; color: var(--paper-dim); font-size: 13px; }
+  .fold { margin-left: auto; }
+
+  .field { display: grid; gap: 7px; min-width: 0; }
+  .field-label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink);
+  }
+  .field-label .dim { letter-spacing: 0.06em; text-transform: none; }
+
+  .longform-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .longform-seg { border: 1px solid var(--line); padding: 10px 14px; }
+  .longform-tag {
+    display: inline-flex; align-items: center; padding: 0 8px;
+    border: 1px solid var(--line-strong); font-size: 11px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--pink); align-self: stretch;
+  }
+  .longform-fill { flex: 1; min-width: 0; }
+  .longform-upload {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px dashed var(--line-strong); padding: 14px 18px; cursor: pointer; color: var(--paper-dim);
+  }
+  .longform-upload:hover { border-color: var(--pink); color: var(--ink); }
+  .longform-section-toggle { background: none; border: none; padding: 0; margin: 0; cursor: pointer; font-size: inherit; text-align: left; }
+
+  /* 缩略图（照搬 longform-asset-thumb，占位用）+ 下方「保存到角色库」 */
+  .thumb-col { flex: 0 0 20%; min-width: 76px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
+  .thumb {
+    width: 100%; aspect-ratio: 1 / 1;
+    border: 1px solid var(--line); background: var(--ink-3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--paper-dim); font-size: 20px; font-weight: 700;
+  }
+  .save-lib {
+    width: 100%; padding: 7px 4px; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--paper-dim);
+    font: 500 11px/1.3 var(--mono); letter-spacing: 0.04em; text-align: center;
+  }
+  .save-lib:hover { border-color: var(--pink); color: var(--pink); }
+  .longform-asset-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+
+  input.txt, textarea, select {
+    background: transparent; border: 1px solid var(--line-strong); border-radius: 0;
+    padding: 8px 10px; color: var(--paper); min-width: 0;
+  }
+  input.txt:focus, textarea:focus, select:focus { outline: none; border-color: var(--pink); }
+  textarea { width: 100%; resize: vertical; }
+
+  .cards { display: grid; gap: 10px; }
+  .desc { color: var(--paper-dim); font-size: 13px; margin: 0; line-height: 1.55; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font: 400 11px/1 var(--mono); color: var(--paper-dim); border: 1px solid var(--line-strong); padding: 4px 8px; }
+
+  /* 套用角色库下拉 */
+  .picker { margin-top: 2px; border: 1px solid var(--pink); background: var(--ink-3); padding: 10px 12px; display: grid; gap: 6px; }
+  .picker-title { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); }
+  .pick { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: var(--paper); padding: 7px 10px; font-size: 13px; }
+  .pick:hover { border-color: var(--line-strong); }
+  .pick.sel { border-color: var(--pink); color: var(--pink); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <section class="create-step">
+    <div class="step-head">
+      <span class="step-n">04</span>
+      <div>
+        <h2>参考素材</h2>
+        <p>定义角色 / 场景 / 道具 / 音色并上传素材，各分镜按槽位引用。</p>
+      </div>
+      <span class="fold mono dim">折叠</span>
+    </div>
+
+    <!-- 从文案提取 -->
+    <div class="field">
+      <span class="field-label">从文案提取 <span class="dim">（一键提炼人物 / 场景 / 道具）</span></span>
+      <div class="longform-row">
+        <textarea class="longform-fill" rows="2" placeholder="粘贴故事/剧本…（留空则用「文本输入」的剧本）"></textarea>
+        <button class="btn btn-primary">从文案提取</button>
+      </div>
+    </div>
+
+    <!-- 角色（形象 + 音色） -->
+    <div class="field">
+      <span class="mono dim">角色（形象 + 音色）</span>
+      <div class="longform-row">
+        <button class="btn">+ 角色</button>
+      </div>
+
+      <div class="cards">
+
+        <!-- 角色A：兔子（缩略图 + 绑定音色 + 套用下拉演示） -->
+        <div class="longform-seg">
+          <div class="longform-row">
+            <div class="thumb-col">
+              <div class="thumb">兔</div>
+              <button class="save-lib">保存到角色库</button>
+            </div>
+            <div class="longform-asset-body">
+              <div class="longform-row">
+                <span class="longform-tag">角色A</span>
+                <input class="txt longform-fill" value="兔子">
+                <button class="btn-apply">套用角色库 ▾</button>
+                <label class="longform-upload">上传</label>
+                <label class="small"><input type="checkbox" checked> 启用</label>
+                <button class="link-btn">删除</button>
+              </div>
+              <p class="desc">拟人化卡通兔子，直立行走，身形精瘦矫健，后腿修长有力，一身雪白短毛，耳尖与尾尖带浅灰色；一对长耳高高竖起，红宝石般的圆眼睛，三瓣嘴总挂着得意上扬的笑；身穿鲜红色小马甲配白色短裤，双手常叉腰，下巴高抬，神态神气十足、轻蔑自大，动作蹦跳张扬。</p>
+              <div class="picker">
+                <span class="picker-title">套用角色库</span>
+                <button class="pick sel">路人丙 · 拟人化角色（有 LoRA）</button>
+                <button class="pick">Tess Marlow · MiniMax H3 LoRA</button>
+                <button class="pick">乌龟 · 有 RefMod</button>
+              </div>
+              <div class="longform-row">
+                <span class="longform-tag">音色A</span>
+                <input class="txt longform-fill" value="兔子音色">
+                <label class="longform-upload">上传</label>
+                <label class="small"><input type="checkbox" checked> 启用</label>
+                <button class="link-btn">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 角色B：乌龟（缩略图 + 未绑定音色） -->
+        <div class="longform-seg">
+          <div class="longform-row">
+            <div class="thumb-col">
+              <div class="thumb">龟</div>
+              <button class="save-lib">保存到角色库</button>
+            </div>
+            <div class="longform-asset-body">
+              <div class="longform-row">
+                <span class="longform-tag">角色B</span>
+                <input class="txt longform-fill" value="乌龟">
+                <button class="btn-apply">套用角色库 ▾</button>
+                <label class="longform-upload">上传</label>
+                <label class="small"><input type="checkbox" checked> 启用</label>
+                <button class="link-btn">删除</button>
+              </div>
+              <p class="desc">拟人化乌龟，直立行走，体态敦实矮壮，背着一副深墨绿色厚重龟壳，壳面布满六边形纹路；皮肤青灰色带细密皱纹，脖颈与四肢有年轮般的褶皱，眉毛长而花白；身穿米色亚麻坎肩，脚踩布鞋，眼神平静温和，嘴角微抿，动作缓慢从容，气质沉稳内敛。</p>
+              <button class="link-btn">+ 添加音色</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 角色C：Tess Marlow（缩略图 + LoRA + 未绑定音色） -->
+        <div class="longform-seg">
+          <div class="longform-row">
+            <div class="thumb-col">
+              <div class="thumb">T</div>
+              <button class="save-lib">保存到角色库</button>
+            </div>
+            <div class="longform-asset-body">
+              <div class="longform-row">
+                <span class="longform-tag">角色C</span>
+                <input class="txt longform-fill" value="Tess Marlow">
+                <button class="btn-apply">套用角色库 ▾</button>
+                <label class="longform-upload">上传</label>
+                <label class="small"><input type="checkbox" checked> 启用</label>
+                <button class="link-btn">删除</button>
+              </div>
+              <p class="desc">t3ss4</p>
+              <div class="badges">
+                <span class="badge">LoRA · MiniMax H3\tess\tess_mmh3-000040.safetensors · 0.80</span>
+              </div>
+              <button class="link-btn">+ 添加音色</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 场景 / 道具 -->
+    <div class="longform-row">
+      <button class="mono dim longform-section-toggle">+ 场景 / 道具</button>
+    </div>
+
+    <!-- 配乐 / 画外音 -->
+    <div class="field">
+      <span class="mono dim">配乐 / 画外音</span>
+      <div class="longform-row">
+        <button class="btn">+ 背景配乐</button>
+        <button class="btn">+ 画外音</button>
+      </div>
+    </div>
+
+    <!-- 参考视频 -->
+    <div class="field">
+      <span class="mono dim">参考视频</span>
+      <div class="longform-row"><button class="btn">+ 视频</button></div>
+    </div>
+
+  </section>
+</div>
+</body>
+</html>
