@@ -1,264 +1,540 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>参考素材重构示意</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>
-  /* token / 组件样式 1:1 取自文雀导演台 styles.css + longform.css（纯色，无渐变） */
-  :root {
-    --ink: #100c0e;
-    --ink-2: #19131a;
-    --ink-3: #241b22;
-    --line: rgba(241, 237, 229, 0.12);
-    --line-strong: rgba(241, 237, 229, 0.28);
-    --paper: #f1ede5;
-    --paper-dim: rgba(241, 237, 229, 0.7);
-    --red: #f44859;
-    --pink: #f19dac;
-    --cream: #f4ecdc;
-    --go: #4b592b;
-    --go-hi: #5f7040;
-    --display: 'Barlow Condensed', 'Barlow', Impact, sans-serif;
-    --body: 'DM Sans', Arial, sans-serif;
-    --mono: 'JetBrains Mono', ui-monospace, monospace;
-    color-scheme: dark;
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>文雀导演台 · 官网｜把故事拍成视频</title>
+  <meta name="description" content="文雀导演台是一款本机 AI 视频创作台：创造视频、复刻视频、翻拍视频、人物替换，一键生成连贯成片。¥398/月，含配套教材与 B 站视频课。">
+  <meta name="keywords" content="文雀导演台,AI 视频,文雀,一键生成,复刻视频,翻拍视频,人物替换,ComfyUI,短剧二创">
+  <meta name="theme-color" content="#100c0e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="文雀导演台 · 把故事拍成视频">
+  <meta property="og:description" content="本机 AI 视频创作台。把故事交给导演台，角色、场景、音色就位，剩下只需一键生成。">
+  <meta property="og:url" content="https://wenque.721000.top/">
+  <meta property="og:image" content="https://wenque.721000.top/assets/img/app-home.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="canonical" href="https://wenque.721000.top/">
+  <meta property="og:image:width" content="1400">
+  <meta property="og:image:height" content="863">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="image" href="assets/img/app-home.webp">
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/barlow-condensed-800.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/dm-sans-400.woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "文雀导演台",
+    "alternateName": "Wenque Director",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Windows 10, Windows 11",
+    "description": "本机 AI 视频创作台：创造视频、复刻视频、翻拍视频、人物替换，一键生成连贯成片。",
+    "offers": {
+      "@type": "Offer",
+      "price": "398",
+      "priceCurrency": "CNY",
+      "description": "月度订阅：含软件使用权、配套教材与 B 站视频课"
+    },
+    "url": "https://wenque.721000.top/"
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--ink); color: var(--paper);
-    font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; padding: 28px 20px;
-  }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  button { cursor: pointer; }
-
-  .shell { max-width: 900px; margin: 0 auto; }
-
-  .mono { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; }
-  .dim { color: var(--paper-dim); }
-  .small { font-size: 13px; }
-  .pink { color: var(--pink); }
-
-  .btn {
-    display: inline-flex; align-items: center; gap: 10px; border: 0;
-    padding: 14px 22px; font: 500 12px/1 var(--mono); letter-spacing: 0.12em;
-    text-transform: uppercase; background: var(--ink-3); color: var(--paper);
-  }
-  .btn:hover { background: var(--ink-2); }
-  .btn-primary { background: var(--go); }
-  .btn-primary:hover { background: var(--go-hi); }
-  .btn-apply { padding: 9px 14px; border: 1px solid var(--pink); background: transparent; color: var(--pink); font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-  .btn-apply:hover { background: var(--ink-3); }
-  .link-btn { background: none; border: 0; padding: 4px 0; color: var(--paper); border-bottom: 1px solid transparent; }
-  .link-btn:hover { color: var(--pink); border-bottom-color: var(--pink); }
-
-  .create-step {
-    display: grid; gap: 16px; padding: 20px 22px 22px;
-    border: 1px solid var(--line); background: var(--ink-2);
-  }
-  .step-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
-  .step-n { font: 800 38px/0.85 var(--display); color: transparent; -webkit-text-stroke: 1px var(--red); }
-  .step-head h2 { margin: 0; font: 800 24px/1 var(--display); text-transform: uppercase; color: var(--cream); }
-  .step-head p { margin: 5px 0 0; color: var(--paper-dim); font-size: 13px; }
-  .fold { margin-left: auto; }
-
-  .field { display: grid; gap: 7px; min-width: 0; }
-  .field-label {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pink);
-  }
-  .field-label .dim { letter-spacing: 0.06em; text-transform: none; }
-
-  .longform-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .longform-seg { border: 1px solid var(--line); padding: 10px 14px; }
-  .longform-tag {
-    display: inline-flex; align-items: center; padding: 0 8px;
-    border: 1px solid var(--line-strong); font-size: 11px; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--pink); align-self: stretch;
-  }
-  .longform-fill { flex: 1; min-width: 0; }
-  .longform-upload {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    border: 1px dashed var(--line-strong); padding: 14px 18px; cursor: pointer; color: var(--paper-dim);
-  }
-  .longform-upload:hover { border-color: var(--pink); color: var(--ink); }
-  .longform-section-toggle { background: none; border: none; padding: 0; margin: 0; cursor: pointer; font-size: inherit; text-align: left; }
-
-  /* 缩略图（照搬 longform-asset-thumb，占位用）+ 下方「保存到角色库」 */
-  .thumb-col { flex: 0 0 20%; min-width: 76px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
-  .thumb {
-    width: 100%; aspect-ratio: 1 / 1;
-    border: 1px solid var(--line); background: var(--ink-3);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--paper-dim); font-size: 20px; font-weight: 700;
-  }
-  .save-lib {
-    width: 100%; padding: 7px 4px; border: 1px solid var(--line-strong);
-    background: transparent; color: var(--paper-dim);
-    font: 500 11px/1.3 var(--mono); letter-spacing: 0.04em; text-align: center;
-  }
-  .save-lib:hover { border-color: var(--pink); color: var(--pink); }
-  .longform-asset-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-
-  input.txt, textarea, select {
-    background: transparent; border: 1px solid var(--line-strong); border-radius: 0;
-    padding: 8px 10px; color: var(--paper); min-width: 0;
-  }
-  input.txt:focus, textarea:focus, select:focus { outline: none; border-color: var(--pink); }
-  textarea { width: 100%; resize: vertical; }
-
-  .cards { display: grid; gap: 10px; }
-  .desc { color: var(--paper-dim); font-size: 13px; margin: 0; line-height: 1.55; }
-  .badges { display: flex; flex-wrap: wrap; gap: 6px; }
-  .badge { font: 400 11px/1 var(--mono); color: var(--paper-dim); border: 1px solid var(--line-strong); padding: 4px 8px; }
-
-  /* 套用角色库下拉 */
-  .picker { margin-top: 2px; border: 1px solid var(--pink); background: var(--ink-3); padding: 10px 12px; display: grid; gap: 6px; }
-  .picker-title { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pink); }
-  .pick { display: block; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: var(--paper); padding: 7px 10px; font-size: 13px; }
-  .pick:hover { border-color: var(--line-strong); }
-  .pick.sel { border-color: var(--pink); color: var(--pink); }
-</style>
+  </script>
 </head>
 <body>
-<div class="shell">
+  <a class="skip-link" href="#main">跳到主要内容</a>
 
-  <section class="create-step">
-    <div class="step-head">
-      <span class="step-n">04</span>
-      <div>
-        <h2>参考素材</h2>
-        <p>定义角色 / 场景 / 道具 / 音色并上传素材，各分镜按槽位引用。</p>
+  <header class="site-header" id="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="文雀导演台 首页">
+        <img src="assets/img/logo.png" alt="" width="28" height="28">
+        <span class="brand-name">文雀导演台</span>
+        <span class="brand-sub">WENQUE DIRECTOR</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="主导航">
+        <a href="#software">软件介绍</a>
+        <a href="#workflows">核心功能</a>
+        <a href="#curriculum">教材</a>
+        <a href="#videos">视频课</a>
+        <a href="#pricing">价格</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <div class="header-actions">
+        <span class="header-price">¥398<span>/月</span></span>
+        <a class="btn btn-go btn-sm header-cta" href="#contact">立即开通</a>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="site-nav">
+          <span></span><span></span>
+        </button>
       </div>
-      <span class="fold mono dim">折叠</span>
     </div>
+  </header>
 
-    <!-- 从文案提取 -->
-    <div class="field">
-      <span class="field-label">从文案提取 <span class="dim">（一键提炼人物 / 场景 / 道具）</span></span>
-      <div class="longform-row">
-        <textarea class="longform-fill" rows="2" placeholder="粘贴故事/剧本…（留空则用「文本输入」的剧本）"></textarea>
-        <button class="btn btn-primary">从文案提取</button>
-      </div>
-    </div>
-
-    <!-- 角色（形象 + 音色） -->
-    <div class="field">
-      <span class="mono dim">角色（形象 + 音色）</span>
-      <div class="longform-row">
-        <button class="btn">+ 角色</button>
-      </div>
-
-      <div class="cards">
-
-        <!-- 角色A：兔子（缩略图 + 绑定音色 + 套用下拉演示） -->
-        <div class="longform-seg">
-          <div class="longform-row">
-            <div class="thumb-col">
-              <div class="thumb">兔</div>
-              <button class="save-lib">保存到角色库</button>
+  <main id="main">
+    <!-- ==================== 首屏 ==================== -->
+    <section class="hero" id="top">
+      <div class="hero-bg-word" aria-hidden="true">DIRECTOR</div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow on-dark"><i class="sq" aria-hidden="true"></i>文雀导演台 / WENQUE DIRECTOR</p>
+          <h1 class="hero-title">把故事<br><span class="accent">拍成视频</span><span>。</span></h1>
+          <p class="hero-sub">把故事交给导演台，角色、场景、音色就位，剩下只需一键生成；复刻、翻拍、创作。只需要几次点击！</p>
+          <div class="hero-actions">
+            <a class="btn btn-go" href="#pricing">立即开通 · ¥398/月 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#workflows">看它怎么工作</a>
+          </div>
+          <div class="hero-facts">
+            <div class="hero-fact">
+              <span class="fact-k">一键生成</span>
+              <span class="fact-v">分镜成片一气呵成</span>
             </div>
-            <div class="longform-asset-body">
-              <div class="longform-row">
-                <span class="longform-tag">角色A</span>
-                <input class="txt longform-fill" value="兔子">
-                <button class="btn-apply">套用角色库 ▾</button>
-                <label class="longform-upload">上传</label>
-                <label class="small"><input type="checkbox" checked> 启用</label>
-                <button class="link-btn">删除</button>
-              </div>
-              <p class="desc">拟人化卡通兔子，直立行走，身形精瘦矫健，后腿修长有力，一身雪白短毛，耳尖与尾尖带浅灰色；一对长耳高高竖起，红宝石般的圆眼睛，三瓣嘴总挂着得意上扬的笑；身穿鲜红色小马甲配白色短裤，双手常叉腰，下巴高抬，神态神气十足、轻蔑自大，动作蹦跳张扬。</p>
-              <div class="picker">
-                <span class="picker-title">套用角色库</span>
-                <button class="pick sel">路人丙 · 拟人化角色（有 LoRA）</button>
-                <button class="pick">Tess Marlow · MiniMax H3 LoRA</button>
-                <button class="pick">乌龟 · 有 RefMod</button>
-              </div>
-              <div class="longform-row">
-                <span class="longform-tag">音色A</span>
-                <input class="txt longform-fill" value="兔子音色">
-                <label class="longform-upload">上传</label>
-                <label class="small"><input type="checkbox" checked> 启用</label>
-                <button class="link-btn">删除</button>
-              </div>
+            <div class="hero-fact">
+              <span class="fact-k">本机渲染</span>
+              <span class="fact-v">更低的成本，更流畅的操作</span>
+            </div>
+            <div class="hero-fact">
+              <span class="fact-k">开箱即用</span>
+              <span class="fact-v">自动检测并启动 ComfyUI</span>
             </div>
           </div>
         </div>
 
-        <!-- 角色B：乌龟（缩略图 + 未绑定音色） -->
-        <div class="longform-seg">
-          <div class="longform-row">
-            <div class="thumb-col">
-              <div class="thumb">龟</div>
-              <button class="save-lib">保存到角色库</button>
-            </div>
-            <div class="longform-asset-body">
-              <div class="longform-row">
-                <span class="longform-tag">角色B</span>
-                <input class="txt longform-fill" value="乌龟">
-                <button class="btn-apply">套用角色库 ▾</button>
-                <label class="longform-upload">上传</label>
-                <label class="small"><input type="checkbox" checked> 启用</label>
-                <button class="link-btn">删除</button>
-              </div>
-              <p class="desc">拟人化乌龟，直立行走，体态敦实矮壮，背着一副深墨绿色厚重龟壳，壳面布满六边形纹路；皮肤青灰色带细密皱纹，脖颈与四肢有年轮般的褶皱，眉毛长而花白；身穿米色亚麻坎肩，脚踩布鞋，眼神平静温和，嘴角微抿，动作缓慢从容，气质沉稳内敛。</p>
-              <button class="link-btn">+ 添加音色</button>
-            </div>
+        <div class="hero-visual">
+          <div class="monitor-back" aria-hidden="true">
+            <img src="assets/img/projects.webp" alt="" width="960" height="960">
           </div>
+          <figure class="monitor">
+            <div class="monitor-bar">
+              <span class="monitor-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="monitor-title">WENQUE DIRECTOR / HOME</span>
+              <span class="monitor-ver">V2.2.0</span>
+            </div>
+            <div class="monitor-screen">
+              <img src="assets/img/app-home.webp" alt="文雀导演台首页：把故事拍成视频，四个创作入口与最近作品" width="1400" height="863" fetchpriority="high">
+            </div>
+            <figcaption class="monitor-foot">
+              <span>文雀导演台 · 首页</span>
+              <span class="monitor-meta">LOCAL GPU / ONE CLICK</span>
+            </figcaption>
+          </figure>
+          <span class="hero-sticker">本机 GPU · 不按次计费</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 软件介绍 ==================== -->
+    <section class="section software" id="software">
+      <div class="wrap">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow on-dark">SOFTWARE / 软件介绍</p>
+            <h2>不是拼接工具，<br>是你的<span class="accent">AI 导演台</span>。</h2>
+          </div>
+          <p class="lead">文雀导演台把角色、场景、音色、分镜、生成与剪辑收进同一个工作台。本机 GPU 渲染，一键出片；也能复刻、翻拍视频，替换人物。</p>
         </div>
 
-        <!-- 角色C：Tess Marlow（缩略图 + LoRA + 未绑定音色） -->
-        <div class="longform-seg">
-          <div class="longform-row">
-            <div class="thumb-col">
-              <div class="thumb">T</div>
-              <button class="save-lib">保存到角色库</button>
-            </div>
-            <div class="longform-asset-body">
-              <div class="longform-row">
-                <span class="longform-tag">角色C</span>
-                <input class="txt longform-fill" value="Tess Marlow">
-                <button class="btn-apply">套用角色库 ▾</button>
-                <label class="longform-upload">上传</label>
-                <label class="small"><input type="checkbox" checked> 启用</label>
-                <button class="link-btn">删除</button>
-              </div>
-              <p class="desc">t3ss4</p>
-              <div class="badges">
-                <span class="badge">LoRA · MiniMax H3\tess\tess_mmh3-000040.safetensors · 0.80</span>
-              </div>
-              <button class="link-btn">+ 添加音色</button>
-            </div>
+        <div class="pillars">
+          <article class="pillar" data-reveal>
+            <div class="pillar-top"><span class="pillar-no">01</span><span class="pillar-tag">ONE CLICK</span></div>
+            <h3>一键生成</h3>
+            <p>角色、场景、音色就位，智能拆解分镜，逐段生成连贯成片。</p>
+          </article>
+          <article class="pillar" data-reveal data-delay="1">
+            <div class="pillar-top"><span class="pillar-no">02</span><span class="pillar-tag">LOCAL GPU</span></div>
+            <h3>本机渲染</h3>
+            <p>GPU 本地出片，不按次计费；更低的成本，更流畅的操作。</p>
+          </article>
+          <article class="pillar" data-reveal data-delay="2">
+            <div class="pillar-top"><span class="pillar-no">03</span><span class="pillar-tag">READY TO GO</span></div>
+            <h3>开箱即用</h3>
+            <p>自动检测并启动 ComfyUI，全中文界面，从安装到第一支成片一路畅通。</p>
+          </article>
+        </div>
+
+        <div class="cap-grid">
+          <div class="cap" data-reveal>
+            <span class="cap-k">WORKSPACE</span>
+            <h4>全流程工作台</h4>
+            <p>创作、项目、角色库、剪辑与二创工具在同一条流程里衔接，不用来回切换软件。</p>
+          </div>
+          <div class="cap" data-reveal data-delay="1">
+            <span class="cap-k">REFERENCE</span>
+            <h4>多参考分镜</h4>
+            <p>角色、场景、道具与音色一次交给导演台，智能拆分镜、逐段生成、自动成片。</p>
+          </div>
+          <div class="cap" data-reveal data-delay="2">
+            <span class="cap-k">MODELS</span>
+            <h4>灵活模型与 API</h4>
+            <p>本机模型开箱可用；需要时接入自己的 API 供应商，模型可按关键字直接筛选。</p>
+          </div>
+          <div class="cap" data-reveal data-delay="3">
+            <span class="cap-k">STORY</span>
+            <h4>为短剧与二创而生</h4>
+            <p>从几分钟短片到系列连载，创造、复刻、翻拍与人物替换都能接着做下去。</p>
           </div>
         </div>
 
       </div>
-    </div>
+    </section>
 
-    <!-- 场景 / 道具 -->
-    <div class="longform-row">
-      <button class="mono dim longform-section-toggle">+ 场景 / 道具</button>
-    </div>
+    <!-- ==================== 四幕片场 ==================== -->
+    <section class="section workflows" id="workflows">
+      <div class="wrap">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow on-dark">WORKFLOWS / 四幕片场</p>
+            <h2>四种入口，<br>通往同一部<span class="accent">成片</span>。</h2>
+          </div>
+          <p class="lead">从原创故事到经典重拍，从换角二创到系列续作，选一个入口，剩下的交给导演台。</p>
+        </div>
 
-    <!-- 配乐 / 画外音 -->
-    <div class="field">
-      <span class="mono dim">配乐 / 画外音</span>
-      <div class="longform-row">
-        <button class="btn">+ 背景配乐</button>
-        <button class="btn">+ 画外音</button>
+        <div class="acts">
+          <article class="act" data-reveal>
+            <div class="act-copy">
+              <div class="act-top"><span class="act-no">ACT 01</span><span class="act-tag">video.ref2va</span></div>
+              <h3>创造视频</h3>
+              <p class="act-desc">给角色、场景、音色，智能拆成分镜，逐段生成连贯成片。短剧与长篇都从这里开始。</p>
+              <ul class="act-list">
+                <li>角色、场景、音色多参考</li>
+                <li>智能拆解多集分镜</li>
+                <li>逐段生成，自动合成成片</li>
+                <li>长篇项目可持续续作</li>
+              </ul>
+            </div>
+            <figure class="act-art">
+              <img src="assets/img/refer.webp" alt="参考角色、场景与道具生成电影画面的油画插画" loading="lazy" decoding="async" width="960" height="960">
+              <figcaption><span>REFERENCE → FRAME</span><span class="mono">01 / CREATE</span></figcaption>
+            </figure>
+          </article>
+
+          <article class="act" data-reveal>
+            <div class="act-copy">
+              <div class="act-top"><span class="act-no">ACT 02</span><span class="act-tag">video.replica</span></div>
+              <h3>复刻视频</h3>
+              <p class="act-desc">上传参考视频，提取故事、人物与节奏，换上新风格重新成片。</p>
+              <ul class="act-list">
+                <li>自动切镜与逐镜分析</li>
+                <li>角色、场景、音色快速对应</li>
+                <li>保留原片节奏与叙事结构</li>
+                <li>换成你的角色与视觉风格</li>
+              </ul>
+            </div>
+            <figure class="act-art">
+              <img src="assets/img/replica.webp" alt="两帧胶片对比的油画插画" loading="lazy" decoding="async" width="960" height="960">
+              <figcaption><span>REFERENCE → REMAKE</span><span class="mono">02 / REPLICA</span></figcaption>
+            </figure>
+          </article>
+
+          <article class="act" data-reveal>
+            <div class="act-copy">
+              <div class="act-top"><span class="act-no">ACT 03</span><span class="act-tag">video_to_script</span></div>
+              <h3>翻拍视频</h3>
+              <p class="act-desc">上传视频还原完整剧本，再按剧本重新生成成片。</p>
+              <ul class="act-list">
+                <li>逐镜还原完整剧本</li>
+                <li>锁定分镜、台词与时长</li>
+                <li>按剧本逐段重新生成</li>
+                <li>适合经典片段重新演绎</li>
+              </ul>
+            </div>
+            <figure class="act-art">
+              <img src="assets/img/keyframes.webp" alt="场记板与分镜稿的油画插画" loading="lazy" decoding="async" width="960" height="960">
+              <figcaption><span>SCRIPT → RESHOOT</span><span class="mono">03 / REMAKE</span></figcaption>
+            </figure>
+          </article>
+
+          <article class="act" data-reveal>
+            <div class="act-copy">
+              <div class="act-top"><span class="act-no">ACT 04</span><span class="act-tag">replace</span></div>
+              <h3>人物替换</h3>
+              <p class="act-desc">用你的角色替换视频中的人物，支持整体替换。</p>
+              <ul class="act-list">
+                <li>替换人物，保留动作与场景</li>
+                <li>用角色库保持人物一致</li>
+                <li>适合短剧换角与二创</li>
+                <li>与二创工具配合完成更多玩法</li>
+              </ul>
+            </div>
+            <figure class="act-art">
+              <img src="assets/img/replace.webp" alt="麦克风与胶片缠绕的油画插画" loading="lazy" decoding="async" width="960" height="960">
+              <figcaption><span>YOUR CAST → THEIR SCENE</span><span class="mono">04 / REPLACE</span></figcaption>
+            </figure>
+          </article>
+        </div>
+
+        <div class="acts-cta" data-reveal>
+          <p>四种工作流，一个价格。开通后全部解锁。</p>
+          <a class="btn btn-red" href="#pricing">查看价格 · ¥398/月 <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- 参考视频 -->
-    <div class="field">
-      <span class="mono dim">参考视频</span>
-      <div class="longform-row"><button class="btn">+ 视频</button></div>
-    </div>
+    <!-- ==================== 教材 ==================== -->
+    <section class="section curriculum" id="curriculum">
+      <div class="wrap curric-grid">
+        <div class="curric-intro" data-reveal>
+          <p class="eyebrow on-paper">CURRICULUM / 配套教材</p>
+          <h2>不是只给一个按钮，<br>还给你一本<br><span class="accent-paper">导演手册</span>。</h2>
+          <p>从装好软件、第一次打开 ComfyUI，到独立完成一部成片，再到模型与 API 配置——每一步都有教材带着走。</p>
+          <div class="curric-meta">
+            <span><b>8</b> 章系统课程</span>
+            <span><b>全中文</b> 图文讲解</span>
+            <span><b>随订阅</b> 解锁阅读</span>
+          </div>
+          <div class="book" aria-label="配套教材《导演课手册》">
+            <div class="book-art">
+              <img src="assets/img/shots.webp" alt="相机与手写笔记的油画插画" loading="lazy" decoding="async" width="960" height="960">
+            </div>
+            <div class="book-label">
+              <span class="mono">WENQUE DIRECTOR / HANDBOOK</span>
+              <strong>导演课手册</strong>
+              <span>从装好软件，到拍出第一部片</span>
+            </div>
+          </div>
+        </div>
 
-  </section>
-</div>
+        <div class="curric-side" data-reveal>
+          <div class="curric-list">
+            <article class="ch">
+              <span class="ch-no">01</span>
+              <div><h3>安装与启动</h3><p>安装软件，认识健康检查、ComfyUI 自动检测与启动。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">02</span>
+              <div><h3>第一支成片</h3><p>从想法与参考素材开始，走通一键生成。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">03</span>
+              <div><h3>创造视频</h3><p>角色、场景、音色与智能分镜的完整用法。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">04</span>
+              <div><h3>复刻视频</h3><p>参考视频切镜、分析与逐镜复刻。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">05</span>
+              <div><h3>翻拍视频</h3><p>还原完整剧本，锁定台词、时长与分镜。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">06</span>
+              <div><h3>人物替换与二创</h3><p>人物替换、特效、关键帧等二创工具实操。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">07</span>
+              <div><h3>剪辑与交付</h3><p>时间线组装、声音、导出成片与交付。</p></div>
+            </article>
+            <article class="ch">
+              <span class="ch-no">08</span>
+              <div><h3>模型与 API 进阶</h3><p>本机模型、API 配置与渲染队列管理。</p></div>
+            </article>
+          </div>
+          <div class="curric-cta">
+            <p><b>教材随 ¥398/月开通解锁。</b><span>每个章节都对应软件里的真实工作流，不是看完用不上的理论。</span></p>
+            <a class="btn btn-dark" href="#pricing">立即开通 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== B 站视频课 ==================== -->
+    <section class="section videos" id="videos">
+      <div class="wrap">
+        <div class="section-head split" data-reveal>
+          <div>
+            <p class="eyebrow on-dark">VIDEO CLASSES / B 站视频课</p>
+            <h2>跟着画面学，<br>一集讲透一个<span class="accent">环节</span>。</h2>
+          </div>
+          <div class="videos-head-side">
+            <p class="lead">B 站视频课按“入门 → 工作流 → 进阶”排列；点击课程卡片或按钮，前往 B 站观看完整视频。</p>
+            <div class="videos-head-actions">
+              <a class="btn btn-ghost btn-sm" id="bilibili-space-link" href="https://space.bilibili.com/1114337430/upload/video" target="_blank" rel="noopener">B 站视频主页 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-layout" data-reveal>
+          <div class="player-col">
+            <div class="player-frame" id="player-frame">
+              <img id="player-cover" src="assets/img/videos/refer.webp" alt="" width="960" height="960">
+              <div class="player-overlay" id="player-overlay">
+                <span class="player-tag" id="player-tag">BILIBILI CLASS · 01</span>
+                <h3 id="player-title">认识文雀导演台：安装、健康检查与首次启动</h3>
+                <p id="player-desc">从安装到第一次启动，认识首页、健康检查与 ComfyUI 自动检测。</p>
+                <div class="player-actions">
+                  <a class="play-btn" id="player-watch" href="https://space.bilibili.com/1114337430/upload/video" target="_blank" rel="noopener">去 B 站看视频 <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+            </div>
+            <p class="video-note" id="video-note">官网不内嵌播放视频：点击「去 B 站看视频」或任意课程，都会在新标签页打开 B 站视频课。</p>
+          </div>
+          <div class="playlist" id="playlist" role="list" aria-label="B 站视频课列表"></div>
+        </div>
+        <noscript>
+          <p class="small dim">视频课列表需要启用 JavaScript；也可以直接前往 <a href="https://www.bilibili.com" target="_blank" rel="noopener">B 站</a> 观看。</p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- ==================== 价格 ==================== -->
+    <section class="section pricing" id="pricing">
+      <div class="wrap">
+        <div class="pricing-grid">
+          <div class="price-ticket" data-reveal>
+            <p class="eyebrow on-paper">MEMBERSHIP / 月度席位</p>
+            <h2>一次开通，<br>整座导演台都给你。</h2>
+            <div class="price" aria-label="398 元每月">
+              <span class="currency">¥</span><span class="amount">398</span><span class="unit">/ 月</span>
+            </div>
+            <p class="price-desc">按月订阅，解锁软件使用权、配套教材<span class="nw">《导演课手册》</span>与 B 站视频课。</p>
+            <a class="btn btn-dark" href="#contact">立即开通 <span aria-hidden="true">→</span></a>
+            <span class="price-note">MONTHLY PLAN · 398 CNY / MONTH</span>
+          </div>
+
+          <div class="price-detail" data-reveal data-delay="1">
+            <h3>开通后你将获得</h3>
+            <ul class="price-list">
+              <li>
+                <b>文雀导演台完整软件</b>
+                <span>本机 GPU 渲染，不按次计费；创造、复刻、翻拍与人物替换全工作流。</span>
+              </li>
+              <li>
+                <b>配套教材《导演课手册》</b>
+                <span>从安装启动、第一支成片到模型与 API 配置，共 8 章系统讲解。</span>
+              </li>
+              <li>
+                <b>B 站视频课</b>
+                <span>按环节拆解实操，官网可直接播放；跟着视频一步步完成作品。</span>
+              </li>
+              <li>
+                <b>客服支持</b>
+                <span>开通与使用问题，通过微信或邮箱联系客服。</span>
+              </li>
+            </ul>
+            <div class="price-cta-row">
+              <a class="btn btn-go" href="#contact">微信咨询开通</a>
+              <span>添加客服请备注「开通文雀导演台」</span>
+            </div>
+            <p class="price-terms">订阅说明：按月计费（¥398/月）；续费、取消、退款与发票请联系客服确认办理。</p>
+            <p class="price-fine">本机渲染不按次计费；如自行接入第三方 API 供应商，相关用量费用由供应商收取。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ==================== -->
+    <section class="section faq" id="faq">
+      <div class="wrap faq-grid">
+        <div class="faq-head" data-reveal>
+          <p class="eyebrow on-dark">FAQ / 常见问题</p>
+          <h2>开拍前，<br>你可能想知道。</h2>
+          <p class="lead">还有其它问题，欢迎通过页面底部的方式联系客服。</p>
+        </div>
+        <div class="faq-list" data-reveal>
+          <details open>
+            <summary><span class="faq-no">01</span><span>文雀导演台是什么？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">文雀导演台是一款本机 AI 视频创作台：把角色、场景、音色交给导演台，智能拆解分镜、逐段生成连贯成片；同时支持复刻视频、翻拍视频与人物替换。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">02</span><span>398 元/月包含什么？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">包含文雀导演台软件使用权、配套教材《导演课手册》与 B 站视频课。按月订阅，开通后即可解锁全部内容。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">03</span><span>需要自己安装 ComfyUI 吗？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">不需要手动折腾。软件会自动检测并启动 ComfyUI；健康检查页会提示环境、节点与模型状态，帮助你一步步准备就绪。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">04</span><span>对电脑有什么要求？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">需要 Windows 10/11 64 位系统，建议使用 NVIDIA 显卡以获得流畅的本机渲染体验。具体检查项可在软件内的「健康检查」查看。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">05</span><span>不会写提示词、不会剪片，能用吗？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">可以。软件是全中文工作流，内置模板与引导；再配合配套教材和 B 站视频课，跟着步骤就能完成第一支成片。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">06</span><span>如何开通？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">扫描页面底部的客服二维码，或发送邮件至 64260434@qq.com，备注「开通文雀导演台」，获取软件授权、教材与视频课入口。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">07</span><span>生成的作品可以商用吗？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">在你拥有合法素材与授权的前提下，使用文雀导演台创作的作品由你自行使用与发布；请同时遵守发布平台规则，以及参考素材、角色、音色与音乐的相关权利。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">08</span><span>开通后怎么开始使用？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">客服会发送安装包与开通指引。安装后打开软件进入「健康检查」，完成环境检查并启动 ComfyUI，再跟着配套教材与 B 站视频课开始第一支成片。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">09</span><span>软件和教材会持续更新吗？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">会持续更新。新版本与课程内容更新会在软件内和官网同步，当前版本为 V2.2.0。</div>
+          </details>
+          <details>
+            <summary><span class="faq-no">10</span><span>设备授权与换机怎么处理？</span><i aria-hidden="true"></i></summary>
+            <div class="faq-a">开通前请向客服确认授权设备数量与换机规则；更换电脑或重装系统时，请联系客服协助处理授权。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 联系 / 开通 ==================== -->
+    <section class="contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="contact-copy" data-reveal>
+          <p class="eyebrow on-dark">GET STARTED / 立即开通</p>
+          <h2>下一部，<br>从这里<span class="accent">开拍</span>。</h2>
+          <p>扫码添加客服，备注「开通文雀导演台」，获取软件授权、配套教材与 B 站视频课入口。</p>
+          <ol class="contact-steps">
+            <li><span class="step-no">01</span><span>扫码添加客服，备注「开通文雀导演台」</span></li>
+            <li><span class="step-no">02</span><span>确认月度席位：¥398 / 月</span></li>
+            <li><span class="step-no">03</span><span>获取软件授权、配套教材与 B 站视频课入口</span></li>
+          </ol>
+          <div class="contact-actions">
+            <a class="btn btn-go" href="mailto:64260434@qq.com">邮件咨询</a>
+            <button class="btn btn-ghost" id="copy-email" type="button" data-email="64260434@qq.com">复制邮箱</button>
+          </div>
+          <span class="contact-site mono">wenque.721000.top</span>
+        </div>
+        <div class="contact-card" data-reveal data-delay="1">
+          <div class="qr-wrap">
+            <img src="assets/img/wechat-qr.jpg" alt="文雀导演台客服微信二维码" width="220" height="220" loading="lazy">
+          </div>
+          <div class="contact-card-text">
+            <span class="mono">WECHAT / 客服微信</span>
+            <strong>微信扫码联系客服</strong>
+            <span>商务合作与技术支持</span>
+            <a href="mailto:64260434@qq.com">64260434@qq.com</a>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="wrap footer-inner">
+          <div class="footer-brand">
+            <img src="assets/img/logo.png" alt="" width="20" height="20">
+            <span>文雀导演台</span>
+            <span class="footer-copy">© 2026 Wenque Director. All rights reserved.</span>
+          </div>
+          <nav class="footer-nav" aria-label="页脚导航">
+            <a href="#software">软件介绍</a>
+            <a href="#workflows">核心功能</a>
+            <a href="#curriculum">教材</a>
+            <a href="#videos">视频课</a>
+            <a href="#pricing">价格</a>
+            <a href="#faq">常见问题</a>
+            <a href="privacy.html">隐私政策</a>
+            <a href="terms.html">用户协议</a>
+            <a href="#top">回到顶部 ↑</a>
+          </nav>
+          <span class="footer-note mono">V2.2.0 · ¥398 / MONTH</span>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="mobile-cta" id="mobile-cta" aria-label="快速开通">
+    <span class="mobile-cta-price"><b>¥398</b><span>/ 月 · 含教材与视频课</span></span>
+    <a class="btn btn-go btn-sm" href="#contact">立即开通 <span aria-hidden="true">→</span></a>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js" defer></script>
 </body>
 </html>
